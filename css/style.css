@@ -11,8 +11,6 @@
 
   --titoli: "Texturina", serif;
 
-  --h1: 7.875rem;
-  --h1-pagine-interne: 6rem;
   --h2: 2.0625rem;
   --h3: 1.3125rem;
 
@@ -21,6 +19,10 @@
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -50,6 +52,10 @@ h1, h2, h3, .logo {
   font-family: var(--titoli);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 img {
   display: block;
   max-width: 100%;
@@ -59,6 +65,7 @@ img {
 a {
   color: var(--accento);
   text-decoration: underline;
+  transition: color 0.15s ease;
 }
 
 .contenitore {
@@ -99,15 +106,21 @@ footer {
 
 h1 {
   margin-top: 1rem;
-  font-size: var(--h1);
+  font-size: clamp(2.5rem, 8.75vw, 7.875rem);
   font-style: italic;
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
 
-body:has(.chisiamo, .selettore) h1 {
-  font-size: var(--h1-pagine-interne);
+.film h1,
+.apertura:not(:has(figure)) h1 {
+  font-size: clamp(2rem, 6.6vw, 6.75rem);
+  white-space: nowrap;
+}
+
+body:has(.chisiamo, .selettore) .apertura h1 {
+  font-size: clamp(2rem, 5.5vw, 5.5rem);
 }
 
 h2 {
@@ -157,13 +170,11 @@ body:has(.chisiamo) .intro {
 .tutte a {
   font-size: 1.125rem;
   font-weight: 600;
+  text-decoration-thickness: 1px;
 }
 
-:is(.tutte a, .criterio li a, figcaption a):hover {
+a:hover {
   color: var(--testo);
-}
-
-.tutte a:hover {
   text-decoration-thickness: 2px;
 }
 
@@ -183,7 +194,6 @@ header .contenitore {
   font-weight: 700;
   color: var(--accento);
   text-decoration: none;
-  transition: color 0.15s ease;
 }
 
 header .logo:hover {
@@ -219,11 +229,6 @@ header nav a[aria-current="page"] {
 
 header nav a[aria-current="page"]:hover {
   text-decoration-thickness: 4px;
-}
-
-.briciole {
-  position: relative;
-  z-index: 2;
 }
 
 .briciole + h1 {
@@ -263,12 +268,6 @@ header nav a[aria-current="page"]:hover {
   color: var(--tenue);
   text-decoration: none;
   text-underline-offset: 0.25rem;
-  transition: color 0.15s ease;
-}
-
-.briciole a:hover {
-  color: var(--testo);
-  text-decoration: underline;
 }
 
 .bottone {
@@ -278,21 +277,28 @@ header nav a[aria-current="page"]:hover {
   border: 1px solid transparent;
   border-radius: 0.375rem;
   background: var(--accento);
+  box-shadow: 0 0 var(--accento-scuro);
   color: var(--testo);
   font-size: 1rem;
   font-weight: 600;
   text-decoration: none;
+  transition-duration: 0.2s;
+  transition-property: box-shadow, border-color, transform, background-color;
 }
 
-.bottone:hover {
+.bottone:is(:hover, :focus-visible) {
   border-color: var(--accento-chiaro);
   background: var(--accento-chiaro);
+  box-shadow: 0 4px var(--accento-scuro);
+  transform: translateY(-4px);
 }
 
 .bottone:active {
   border-color: var(--accento);
   background: var(--accento-scuro);
-  transform: translateY(0.1rem);
+  box-shadow: 0 0 var(--accento-scuro);
+  transform: translateY(0);
+  transition-duration: 0.06s;
 }
 
 figure img {
@@ -342,25 +348,26 @@ figcaption a {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-:is(a.etichetta, button.etichetta, .selettore a):hover {
+:is(a.etichetta, .selettore a):hover {
   border-color: var(--accento);
   background: #1e1916;
+  color: var(--testo);
 }
 
-:is(a.etichetta, button.etichetta, .selettore a):active {
+:is(a.etichetta, .selettore a):active {
   border-color: var(--accento);
   background: #2b1a14;
   color: var(--accento);
 }
 
-:is(.etichetta, .selettore a):is([aria-current="true"], [aria-pressed="true"]) {
+.selettore a[aria-current="true"] {
   border-color: var(--accento);
   background: var(--accento);
   font-weight: 600;
   color: var(--sfondo);
 }
 
-:is(a.etichetta, button.etichetta, .selettore a):is([aria-current="true"], [aria-pressed="true"]):hover {
+.selettore a[aria-current="true"]:hover {
   border-color: var(--accento-chiaro);
   background: var(--accento-chiaro);
   color: var(--sfondo);
@@ -392,17 +399,18 @@ figcaption a {
 }
 
 .griglia {
+  --colonne: 3;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--colonne), 1fr);
   gap: 4rem 2rem;
 }
 
 .scuola .griglia {
-  grid-template-columns: repeat(2, 1fr);
+  --colonne: 2;
 }
 
 .chisiamo + .selezione .griglia {
-  grid-template-columns: repeat(2, 22rem);
+  grid-template-columns: repeat(2, minmax(0, 22rem));
   justify-content: center;
 }
 
@@ -411,7 +419,7 @@ figcaption a {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  min-height: 23.984rem;
+  min-height: 24rem;
   padding: 0.75rem;
   border: 1px solid var(--filetto);
   border-radius: 0.5rem;
@@ -419,8 +427,14 @@ figcaption a {
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.card:hover,
-.card:focus-within {
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-0.25rem);
+    border-color: var(--accento-chiaro);
+  }
+}
+
+.card:has(:focus-visible) {
   transform: translateY(-0.25rem);
   border-color: var(--accento-chiaro);
 }
@@ -466,6 +480,8 @@ figcaption a {
 }
 
 .piede .etichetta {
+  position: relative;
+  z-index: 1;
   font-size: 0.875rem;
 }
 
@@ -477,9 +493,11 @@ figcaption a {
   text-underline-offset: 0.2rem;
 }
 
-.card:hover .piede .scheda {
-  color: var(--testo);
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  .card:hover .piede .scheda {
+    color: var(--testo);
+    text-decoration-thickness: 2px;
+  }
 }
 
 /* Scheda film */
@@ -492,7 +510,7 @@ figcaption a {
 .film .contenitore {
   display: flex;
   align-items: flex-end;
-  min-height: 34.0625rem;
+  min-height: 34rem;
   padding-block: 5.5rem 2rem;
 }
 
@@ -577,6 +595,61 @@ figcaption a {
   margin-bottom: 1rem;
 }
 
+.stato-elenco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+}
+
+.etichetta.attiva {
+  gap: 0.5rem;
+  padding-right: 0.375rem;
+  border-color: var(--accento);
+  background: var(--accento);
+  font-weight: 600;
+  color: var(--sfondo);
+  cursor: default;
+  user-select: none;
+}
+
+.etichetta.attiva .chiudi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sfondo) 18%, transparent);
+  color: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.etichetta.attiva .chiudi svg {
+  display: block;
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+.etichetta.attiva .chiudi:hover {
+  background: color-mix(in srgb, var(--sfondo) 34%, transparent);
+}
+
+.etichetta.attiva .chiudi:focus-visible {
+  outline: 2px solid var(--sfondo);
+  outline-offset: 1px;
+}
+
+.nessun-risultato {
+  margin-top: 2rem;
+  color: var(--tenue);
+}
+
 .ordine {
   display: flex;
   align-items: center;
@@ -593,9 +666,18 @@ figcaption a {
   cursor: pointer;
 }
 
+:is(.briciole a, .ordine button):hover {
+  color: var(--testo);
+  text-decoration: underline;
+}
+
 .ordine button[aria-pressed="true"] {
   color: var(--accento);
   text-decoration: underline;
+}
+
+.ordine button[aria-pressed="true"]:hover {
+  color: var(--accento-chiaro);
 }
 
 /* Scuole */
@@ -618,6 +700,7 @@ figcaption a {
 }
 
 .laterale h2 {
+  color: var(--accento);
   margin-bottom: 0;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--filetto);
@@ -628,7 +711,7 @@ figcaption a {
   font-size: 0.875rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--tenue);
+  color: var(--testo);
 }
 
 .laterale dd {
@@ -692,14 +775,10 @@ footer .contenitore {
 footer .logo {
   font-size: 1.375rem;
   color: var(--testo);
-  text-decoration: none;
-  transition: color 0.15s ease;
 }
 
-footer .logo:hover,
-footer .logo:focus-visible {
+footer .logo:is(:hover, :focus-visible) {
   color: var(--accento);
-  text-decoration: none;
 }
 
 footer nav ul {
@@ -714,16 +793,13 @@ footer a {
   text-decoration: none;
 }
 
-footer nav a:hover,
-footer nav a:focus-visible {
+footer nav a:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 0.25rem;
-} 
+}
 
 @media (max-width: 40em) {
   :root {
-    --h1: 2.5rem;
-    --h1-pagine-interne: 2.25rem;
     --h2: 1.5rem;
     --h3: 1rem;
     --spazio-fascia: 3rem;
@@ -735,6 +811,11 @@ footer nav a:focus-visible {
 
   .contenitore {
     padding-inline: 1rem;
+  }
+
+  .film h1,
+  .apertura h1 {
+    white-space: normal;
   }
 
   header .contenitore {
@@ -769,10 +850,6 @@ footer nav a:focus-visible {
 
   :is(.sezione h3, .scuola .testo > h3) {
     margin-top: 1.5rem;
-  }
-
-  .colonne h3 {
-    margin-top: 0;
   }
 
   .testo .sovratitolo {
@@ -825,10 +902,8 @@ footer nav a:focus-visible {
     font-size: 0.9375rem;
   }
 
-  .griglia,
-  .scuola .griglia,
-  .chisiamo + .selezione .griglia {
-    grid-template-columns: 1fr 1fr;
+  .griglia {
+    --colonne: 2;
     gap: 1rem;
   }
 

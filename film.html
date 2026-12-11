@@ -34,7 +34,7 @@
               <li>I film</li>
             </ol>
           </nav>
-          <h1 class="h1-pagine-interne">I film</h1>
+          <h1>I film</h1>
           <p class="intro">Tutte le opere dell’atlante del perturbante.</p>
           <p class="tutte"><a href="progetto.html">Con che criterio sono stati scelti i film →</a></p>
         </div>
@@ -44,7 +44,10 @@
     <section class="elenco">
       <div class="contenitore">
         <div class="strumenti">
-          <p class="tenue">6 film</p>
+          <div class="stato-elenco">
+            <p class="tenue" id="conteggio-film">6 film</p>
+            <div id="filtro-attivo" hidden></div>
+          </div>
           <div class="ordine">
             <span class="tenue">Ordina per:</span>
             <button type="button" data-ordine="az" aria-pressed="true">A-Z</button>
@@ -52,7 +55,7 @@
           </div>
         </div>
         <div class="griglia">
-             <article class="card">
+             <article class="card" data-etichette="Distopico|Phil Tippett|Scuola Americana">
               <img src="img/madgod.jpeg" alt="Frame di Mad God">
               <div>
               <p class="tenue">2021</p>
@@ -60,11 +63,11 @@
               <p class="tenue">Phil Tippett, Stati Uniti</p>
               </div>
               <div class="piede">
-              <span class="etichetta">Puppet animation</span>
+              <a class="etichetta" href="film.html?etichetta=Scuola%20Americana">Scuola Americana</a>
               <span class="scheda" aria-hidden="true">Scheda →</span>
               </div>
             </article>
-           <article class="card">
+           <article class="card" data-etichette="Surrealismo|Charlie Kaufman|Scuola Americana">
              <img src="img/anomalisa.jpeg" alt="Frame di Anomalisa">
             <div>
               <p class="tenue">2015</p>
@@ -72,11 +75,11 @@
               <p class="tenue">Charlie Kaufman, Stati Uniti</p>
             </div>
             <div class="piede">
-              <span class="etichetta">Surrealismo</span>
+              <a class="etichetta" href="film.html?etichetta=Scuola%20Americana">Scuola Americana</a>
               <span class="scheda" aria-hidden="true">Scheda →</span>
             </div>
           </article>
-           <article class="card">
+           <article class="card" data-etichette="Thriller|Emma de Swaef|Scuola Britannica">
             <img src="img/the-house2.jpg" alt="Frame di The House">
             <div>
               <p class="tenue">2022</p>
@@ -84,11 +87,11 @@
               <p class="tenue">Emma de Swaef, Inghilterra</p>
             </div>
             <div class="piede">
-              <span class="etichetta">Puppet animation</span>
+              <a class="etichetta" href="film.html?etichetta=Scuola%20Britannica">Scuola Britannica</a>
               <span class="scheda" aria-hidden="true">Scheda →</span>
             </div>
           </article>
-           <article class="card">
+           <article class="card" data-etichette="Indie|Takahide Hori|Scuola Giapponese">
             <img src="img/junkhead.jpeg" alt="Frame di Junk Head">
             <div>
               <p class="tenue">2017</p>
@@ -96,11 +99,11 @@
               <p class="tenue"> Takahide Hori, Giappone</p>
             </div>
             <div class="piede">
-              <span class="etichetta">Puppet animation</span>
+              <a class="etichetta" href="film.html?etichetta=Scuola%20Giapponese">Scuola Giapponese</a>
               <span class="scheda" aria-hidden="true">Scheda →</span>
             </div>
           </article>
-          <article class="card">
+          <article class="card" data-etichette="Sperimentale|Jan Švankmajer|Scuola Cecoslovacca">
            <img src="img/alice.jpg" alt="Frame di Alice"> 
             <div>
               <p class="tenue">1988</p>
@@ -108,11 +111,11 @@
               <p class="tenue"> Jan Švankmajer, Cecoslovacchia</p>
             </div>
             <div class="piede">
-              <span class="etichetta">Tecnica mista</span>
+              <a class="etichetta" href="film.html?etichetta=Scuola%20Cecoslovacca">Scuola Cecoslovacca</a>
               <span class="scheda" aria-hidden="true">Scheda →</span>
             </div>
           </article>
-          <article class="card">
+          <article class="card" data-etichette="Cinema muto|Ladislas Starevich|Scuola Sovietica">
             <img src="img/the-cameramans-revenge.png" alt="Frame di The Cameraman's Revenge">
             <div>
               <p class="tenue">1912</p>
@@ -120,11 +123,12 @@
               <p class="tenue">Ladislas Starevich, Russia</p>
             </div>
             <div class="piede">
-              <span class="etichetta">Cut-out</span>
+              <a class="etichetta" href="film.html?etichetta=Scuola%20Sovietica">Scuola Sovietica</a>
               <span class="scheda" aria-hidden="true">Scheda →</span>
             </div>
           </article>
         </div>
+        <p class="nessun-risultato" id="nessun-risultato" hidden>Nessun film catalogato con questa etichetta.</p>
       </div>
     </section>
   </main>
@@ -145,29 +149,100 @@
   <script>
     const griglia = document.querySelector(".griglia");
     const bottoni = document.querySelectorAll(".ordine button");
+    const conteggio = document.getElementById("conteggio-film");
+    const filtroAttivo = document.getElementById("filtro-attivo");
+    const nessunRisultato = document.getElementById("nessun-risultato");
 
     function ordina(criterio) {
-      // prendo tutte le card e le metto in un elenco ordinabile
       const card = Array.from(griglia.children);
 
       card.sort(function (a, b) {
         if (criterio === "anno") {
-          // il primo .tenue di ogni card è l'anno: dal più vecchio al più recente
           return a.querySelector(".tenue").textContent - b.querySelector(".tenue").textContent;
         }
-        // altrimenti ordine alfabetico sul titolo (h3)
         return a.querySelector("h3").textContent.localeCompare(b.querySelector("h3").textContent, "it");
       });
 
-      // rimetto le card nella griglia nel nuovo ordine
       card.forEach(function (c) {
         griglia.appendChild(c);
       });
 
-      // aggiorno quale bottone è attivo
       bottoni.forEach(function (b) {
         b.setAttribute("aria-pressed", b.dataset.ordine === criterio);
       });
+    }
+
+    function aggiornaFiltro(etichetta, aggiornaUrl) {
+      const valore = (etichetta || "").trim();
+      const valoreNorm = valore.toLowerCase();
+      const card = Array.from(griglia.children);
+      let visibili = 0;
+      let etichettaCanon = valore;
+
+      card.forEach(function (c) {
+        const lista = (c.dataset.etichette || "")
+          .split("|")
+          .map(function (t) { return t.trim(); })
+          .filter(Boolean);
+
+        if (!valoreNorm) {
+          c.hidden = false;
+          visibili += 1;
+          return;
+        }
+
+        const trovata = lista.find(function (t) {
+          return t.toLowerCase() === valoreNorm;
+        });
+
+        if (trovata) {
+          c.hidden = false;
+          visibili += 1;
+          etichettaCanon = trovata;
+        } else {
+          c.hidden = true;
+        }
+      });
+
+      conteggio.textContent = visibili + " film";
+      nessunRisultato.hidden = visibili > 0;
+
+      filtroAttivo.innerHTML = "";
+      if (valoreNorm) {
+        const pillola = document.createElement("span");
+        pillola.className = "etichetta attiva";
+
+        const testo = document.createElement("span");
+        testo.textContent = etichettaCanon;
+
+        const chiudi = document.createElement("button");
+        chiudi.type = "button";
+        chiudi.className = "chiudi";
+        chiudi.setAttribute("aria-label", "Rimuovi filtro " + etichettaCanon);
+        chiudi.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+        chiudi.addEventListener("click", function () {
+          aggiornaFiltro("", true);
+        });
+
+        pillola.appendChild(testo);
+        pillola.appendChild(chiudi);
+
+        filtroAttivo.appendChild(pillola);
+        filtroAttivo.hidden = false;
+      } else {
+        filtroAttivo.hidden = true;
+      }
+
+      if (aggiornaUrl) {
+        const url = new URL(window.location.href);
+        if (valoreNorm) {
+          url.searchParams.set("etichetta", etichettaCanon);
+        } else {
+          url.searchParams.delete("etichetta");
+        }
+        window.history.pushState({ etichetta: valoreNorm ? etichettaCanon : "" }, "", url);
+      }
     }
 
     bottoni.forEach(function (b) {
@@ -175,6 +250,28 @@
         ordina(b.dataset.ordine);
       });
     });
+
+    griglia.addEventListener("click", function (evento) {
+      const linkEtichetta = evento.target.closest("a.etichetta");
+      if (!linkEtichetta) return;
+      if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey || evento.button !== 0) return;
+
+      evento.preventDefault();
+      if (evento.detail > 0) {
+        linkEtichetta.blur();
+      }
+      const url = new URL(linkEtichetta.href);
+      aggiornaFiltro(url.searchParams.get("etichetta") || "", true);
+    });
+
+    window.addEventListener("popstate", function () {
+      const params = new URLSearchParams(window.location.search);
+      aggiornaFiltro(params.get("etichetta") || "", false);
+    });
+
+    const paramsIniziali = new URLSearchParams(window.location.search);
+    ordina("az");
+    aggiornaFiltro(paramsIniziali.get("etichetta") || "", false);
   </script>
 </body>
 </html>
