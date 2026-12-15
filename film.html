@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Texturina:ital,opsz,wght@0,12..72,100..900;1,12..72,100..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 </head>
 <body>
   <header>
@@ -52,6 +53,26 @@
         <div class="strumenti">
           <div class="stato-elenco">
             <p class="tenue" id="conteggio-film">6 film</p>
+            <div class="filtri" role="group" aria-label="Filtra i film">
+              <span class="tenue">Filtra per:</span>
+              <select class="filtro-select" id="filtro-scuola" aria-label="Filtra per scuola">
+                <option value="">Scuola</option>
+                <option value="Scuola Americana">Scuola Americana</option>
+                <option value="Scuola Britannica">Scuola Britannica</option>
+                <option value="Scuola Cecoslovacca">Scuola Cecoslovacca</option>
+                <option value="Scuola Giapponese">Scuola Giapponese</option>
+                <option value="Scuola Sovietica">Scuola Sovietica</option>
+              </select>
+              <select class="filtro-select" id="filtro-genere" aria-label="Filtra per genere">
+                <option value="">Genere</option>
+                <option value="Cinema muto">Cinema muto</option>
+                <option value="Distopico">Distopico</option>
+                <option value="Indie">Indie</option>
+                <option value="Sperimentale">Sperimentale</option>
+                <option value="Surrealismo">Surrealismo</option>
+                <option value="Thriller">Thriller</option>
+              </select>
+            </div>
             <div id="filtro-attivo" hidden></div>
           </div>
           <div class="ordine">
@@ -134,7 +155,7 @@
             </div>
           </article>
         </div>
-        <p class="nessun-risultato" id="nessun-risultato" hidden>Nessun film catalogato con questa etichetta.</p>
+        <p class="nessun-risultato" id="nessun-risultato" hidden>Nessun film catalogato con i filtri selezionati.</p>
       </div>
     </section>
   </main>
@@ -156,8 +177,25 @@
     const griglia = document.querySelector(".griglia");
     const bottoni = document.querySelectorAll(".ordine button");
     const conteggio = document.getElementById("conteggio-film");
+    const filtroScuola = document.getElementById("filtro-scuola");
+    const filtroGenere = document.getElementById("filtro-genere");
     const filtroAttivo = document.getElementById("filtro-attivo");
     const nessunRisultato = document.getElementById("nessun-risultato");
+
+    const statoFiltri = {
+      scuola: "",
+      genere: "",
+      etichetta: ""
+    };
+
+    function trovaOpzione(selectEl, valore) {
+      const norm = (valore || "").trim().toLowerCase();
+      if (!norm) return "";
+      const opzione = Array.from(selectEl.options).find(function (opt) {
+        return opt.value && opt.value.toLowerCase() === norm;
+      });
+      return opzione ? opzione.value : "";
+    }
 
     function ordina(criterio) {
       const card = Array.from(griglia.children);
@@ -178,12 +216,37 @@
       });
     }
 
-    function aggiornaFiltro(etichetta, aggiornaUrl) {
-      const valore = (etichetta || "").trim();
-      const valoreNorm = valore.toLowerCase();
+    function creaPillolaAttiva(etichetta, onRimuovi) {
+      const pillola = document.createElement("span");
+      pillola.className = "etichetta attiva";
+
+      const testo = document.createElement("span");
+      testo.textContent = etichetta;
+
+      const chiudi = document.createElement("button");
+      chiudi.type = "button";
+      chiudi.className = "chiudi";
+      chiudi.setAttribute("aria-label", "Rimuovi filtro " + etichetta);
+      chiudi.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+      chiudi.addEventListener("click", onRimuovi);
+
+      pillola.appendChild(testo);
+      pillola.appendChild(chiudi);
+      return pillola;
+    }
+
+    function applicaFiltri(aggiornaUrl) {
+      filtroScuola.value = statoFiltri.scuola;
+      filtroGenere.value = statoFiltri.genere;
+
+      const scuolaNorm = statoFiltri.scuola.toLowerCase();
+      const genereNorm = statoFiltri.genere.toLowerCase();
+      const etichettaNorm = statoFiltri.etichetta.toLowerCase();
+      let etichettaCanon = statoFiltri.etichetta;
+
       const card = Array.from(griglia.children);
       let visibili = 0;
-      let etichettaCanon = valore;
 
       card.forEach(function (c) {
         const lista = (c.dataset.etichette || "")
@@ -191,20 +254,25 @@
           .map(function (t) { return t.trim(); })
           .filter(Boolean);
 
-        if (!valoreNorm) {
-          c.hidden = false;
-          visibili += 1;
-          return;
-        }
-
-        const trovata = lista.find(function (t) {
-          return t.toLowerCase() === valoreNorm;
+        const matchScuola = !scuolaNorm || lista.some(function (t) {
+          return t.toLowerCase() === scuolaNorm;
         });
 
-        if (trovata) {
+        const matchGenere = !genereNorm || lista.some(function (t) {
+          return t.toLowerCase() === genereNorm;
+        });
+
+        const trovataEtichetta = etichettaNorm
+          ? lista.find(function (t) { return t.toLowerCase() === etichettaNorm; })
+          : true;
+
+        if (trovataEtichetta && typeof trovataEtichetta === "string") {
+          etichettaCanon = trovataEtichetta;
+        }
+
+        if (matchScuola && matchGenere && Boolean(trovataEtichetta)) {
           c.hidden = false;
           visibili += 1;
-          etichettaCanon = trovata;
         } else {
           c.hidden = true;
         }
@@ -214,42 +282,77 @@
       nessunRisultato.hidden = visibili > 0;
 
       filtroAttivo.innerHTML = "";
-      if (valoreNorm) {
-        const pillola = document.createElement("span");
-        pillola.className = "etichetta attiva";
+      const attivi = [];
 
-        const testo = document.createElement("span");
-        testo.textContent = etichettaCanon;
-
-        const chiudi = document.createElement("button");
-        chiudi.type = "button";
-        chiudi.className = "chiudi";
-        chiudi.setAttribute("aria-label", "Rimuovi filtro " + etichettaCanon);
-        chiudi.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-
-        chiudi.addEventListener("click", function () {
-          aggiornaFiltro("", true);
-        });
-
-        pillola.appendChild(testo);
-        pillola.appendChild(chiudi);
-
-        filtroAttivo.appendChild(pillola);
-        filtroAttivo.hidden = false;
-      } else {
-        filtroAttivo.hidden = true;
+      if (statoFiltri.scuola) {
+        attivi.push({ tipo: "scuola", label: statoFiltri.scuola });
       }
+      if (statoFiltri.genere) {
+        attivi.push({ tipo: "genere", label: statoFiltri.genere });
+      }
+      if (statoFiltri.etichetta) {
+        attivi.push({ tipo: "etichetta", label: etichettaCanon });
+      }
+
+      attivi.forEach(function (item) {
+        const pillola = creaPillolaAttiva(item.label, function () {
+          statoFiltri[item.tipo] = "";
+          applicaFiltri(true);
+        });
+        filtroAttivo.appendChild(pillola);
+      });
+
+      filtroAttivo.hidden = attivi.length === 0;
 
       if (aggiornaUrl) {
         const url = new URL(window.location.href);
-        if (valoreNorm) {
+        if (statoFiltri.scuola) {
+          url.searchParams.set("scuola", statoFiltri.scuola);
+        } else {
+          url.searchParams.delete("scuola");
+        }
+        if (statoFiltri.genere) {
+          url.searchParams.set("genere", statoFiltri.genere);
+        } else {
+          url.searchParams.delete("genere");
+        }
+        if (statoFiltri.etichetta) {
           url.searchParams.set("etichetta", etichettaCanon);
         } else {
           url.searchParams.delete("etichetta");
         }
-        window.history.pushState({ etichetta: valoreNorm ? etichettaCanon : "" }, "", url);
+        window.history.pushState({ ...statoFiltri }, "", url);
       }
     }
+
+    function impostaDaParametri(params) {
+      statoFiltri.scuola = trovaOpzione(filtroScuola, params.get("scuola"));
+      statoFiltri.genere = trovaOpzione(filtroGenere, params.get("genere"));
+      statoFiltri.etichetta = "";
+
+      const etichettaParam = (params.get("etichetta") || "").trim();
+      if (etichettaParam) {
+        const matchScuola = trovaOpzione(filtroScuola, etichettaParam);
+        const matchGenere = trovaOpzione(filtroGenere, etichettaParam);
+        if (matchScuola) {
+          statoFiltri.scuola = matchScuola;
+        } else if (matchGenere) {
+          statoFiltri.genere = matchGenere;
+        } else {
+          statoFiltri.etichetta = etichettaParam;
+        }
+      }
+    }
+
+    filtroScuola.addEventListener("change", function () {
+      statoFiltri.scuola = filtroScuola.value;
+      applicaFiltri(true);
+    });
+
+    filtroGenere.addEventListener("change", function () {
+      statoFiltri.genere = filtroGenere.value;
+      applicaFiltri(true);
+    });
 
     bottoni.forEach(function (b) {
       b.addEventListener("click", function () {
@@ -267,17 +370,28 @@
         linkEtichetta.blur();
       }
       const url = new URL(linkEtichetta.href);
-      aggiornaFiltro(url.searchParams.get("etichetta") || "", true);
+      const valore = (url.searchParams.get("etichetta") || "").trim();
+      const matchScuola = trovaOpzione(filtroScuola, valore);
+      const matchGenere = trovaOpzione(filtroGenere, valore);
+
+      if (matchScuola) {
+        statoFiltri.scuola = matchScuola;
+      } else if (matchGenere) {
+        statoFiltri.genere = matchGenere;
+      } else {
+        statoFiltri.etichetta = valore;
+      }
+      applicaFiltri(true);
     });
 
     window.addEventListener("popstate", function () {
-      const params = new URLSearchParams(window.location.search);
-      aggiornaFiltro(params.get("etichetta") || "", false);
+      impostaDaParametri(new URLSearchParams(window.location.search));
+      applicaFiltri(false);
     });
 
-    const paramsIniziali = new URLSearchParams(window.location.search);
     ordina("az");
-    aggiornaFiltro(paramsIniziali.get("etichetta") || "", false);
+    impostaDaParametri(new URLSearchParams(window.location.search));
+    applicaFiltri(false);
   </script>
 </body>
 </html>
